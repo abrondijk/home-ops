@@ -34,7 +34,7 @@ spec:
       enabled: true
       image:
         repository: bitnami/redis-sentinel
-        tag: "latest@sha256:041e96e34ebe7013e3aff0b669eeac75ce798d7944b14c4245e1a9970eb88d26"
+        tag: "latest@sha256:4471c5162bae0543119a5d960272abe42c9b5a4fe6e7aba9cca49ffcb77130e8"
         pullPolicy: IfNotPresent
       resourcesPreset: "small"
       masterSet: redis-master
@@ -47,13 +47,13 @@ spec:
       enabled: false
     image:
       repository: bitnami/redis
-      tag: "latest@sha256:9e890edb5ed8d170d58dd65a6ba1bc6bb515f2de08135b855bbb5d5bb2d067c6"
+      tag: "latest@sha256:4a21b8e5da36576f6248c919b54cca4ed4eb562f0c41de39eaacc4990ab968b4"
       pullPolicy: IfNotPresent
     metrics:
       enabled: true
       image:
         repository: bitnami/redis-exporter
-        tag: "latest@sha256:0438a00ed4312e0a6d4918a5810ea40e90065b88c73cc403d2eae1d8ea69e927"
+        tag: "latest@sha256:2c5661444346ad94ee7224414aca3caa211ac7ac394f0def576fc0806a5d3c58"
         pullPolicy: IfNotPresent
       resourcesPreset: "small"
       serviceMonitor:
