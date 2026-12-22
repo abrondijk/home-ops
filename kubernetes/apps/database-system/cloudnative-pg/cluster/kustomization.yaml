@@ -6,9 +6,7 @@ namespace: database-system
 resources:
   - cnpg-superuser.sops.yaml
   - cnpg-wasabi.sops.yaml
-  - legacy-cnpg-wasabi.sops.yaml
   - objectstore.yaml
-  - legacy-object-store.yaml
   - cluster.yaml
   - scheduledbackup.yaml
 #  - prometheusrule.yaml
