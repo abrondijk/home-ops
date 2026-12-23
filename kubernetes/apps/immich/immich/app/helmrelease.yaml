@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: &immich-version v3.4.3
+              tag: &immich-version v4.0.1
             envFrom: &envFrom
               - secretRef:
                   name: postgres-credentials
@@ -73,7 +73,7 @@ spec:
                     path: /api/server/ping
                     port: *server-port
                   failureThreshold: 30
-                  periodSeconds: 5
+                  periodSeconds: 10
                   successThreshold: 1
                   timeoutSeconds: 1
             securityContext:
