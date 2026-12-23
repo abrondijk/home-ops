@@ -8,9 +8,10 @@ metadata:
     kyverno.io/ignore: "true"
 spec:
   instances: 3
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.0-0.5.3
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-202612210809-system-bookworm
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
   storage:
     size: 20Gi
     storageClass: local-hostpath
@@ -21,7 +22,11 @@ spec:
       max_connections: "600"
       shared_buffers: 512MB
     shared_preload_libraries:
-      - "vchord.so"
+      - vchord
+    extensions:
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
   monitoring:
     enablePodMonitor: true
   plugins:
