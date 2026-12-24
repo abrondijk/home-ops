@@ -64,7 +64,7 @@ spec:
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: "${CLUSTER_MQTT_IP}"
-        externalTrafficPolicy: Local
+          coredns.io/hostname: "mqtt.${PRIMARY_SECRET_DOMAIN}"
         ports:
           mqtt:
             port: 1883

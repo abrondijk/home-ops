@@ -16,9 +16,9 @@ upstreams:
 conditional:
   fallbackUpstream: true
   mapping:
-    ${PRIMARY_SECRET_DOMAIN}: "${CLUSTER_K8S_GATEWAY_IP}"
-    ${SECONDARY_SECRET_DOMAIN}: "${CLUSTER_K8S_GATEWAY_IP}"
-    ${TERTIARY_SECRET_DOMAIN}: "${CLUSTER_K8S_GATEWAY_IP}"
+    ${PRIMARY_SECRET_DOMAIN}: &k8s-gateway "k8s-gateway.network.svc.cluster.local"
+    ${SECONDARY_SECRET_DOMAIN}: *k8s-gateway
+    ${TERTIARY_SECRET_DOMAIN}: *k8s-gateway
 
 customDNS:
   customTTL: 1h
