@@ -15,3 +15,18 @@ spec:
     - datasourceName: "https://blocky.${PRIMARY_SECRET_DOMAIN}"
       inputName: VAR_BLOCKY_URL
   url: https://grafana.com/api/dashboards/13768/revisions/7/download
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: blocky-query-log
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  datasources:
+    - datasourceName: blocky-postgres
+      inputName: DS_BLOCKY-POSTGRESQL
+  url: https://grafana.com/api/dashboards/17996/revisions/15/download

@@ -5,6 +5,7 @@ resources:
   - blocky-postgres.sops.yaml
   - helmrelease.yaml
   - grafanaDashboard.yaml
+  - grafanaDatasource.yaml
 configMapGenerator:
   - name: blocky-config
     behavior: create

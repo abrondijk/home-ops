@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadatasource_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: blocky-querylog
+spec:
+  allowCrossNamespaceImport: true
+  uid: blocky-postgres
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  datasource:
+    name: blocky-postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: "${POSTGRES_HOST}:${POSTGRES_PORT}"
+    user: grafana
+    jsonData:
+      database: blocky
+      sslmode: require
+      postgresVersion: 1500
+    secureJsonData:
+      password: "${GRAFANA_POSTGRES_PASSWORD}"
