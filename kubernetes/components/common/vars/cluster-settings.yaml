@@ -26,8 +26,10 @@ data:
   TRUENAS_IMMICH_PATH: "/mnt/fast/immich"
   TRUENAS_PHOTO_COLLECTION_PATH: "/mnt/fast/photos"
   # Redis DB id's
-  REDIS_IMMICH_REDIS_DB: "1"
-  REDIS_OUTLINE_REDIS_DB: "3"
+  REDIS_INVOICE_NINJA_DB: "0"
+  REDIS_INVOICE_NINJA_CACHE: "1"
+  REDIS_IMMICH_DB: "2"
+  REDIS_BLOCKY_DB: "3"
   # Service URLs
   POSTGRES_HOST: "production-rw.database-system.svc.cluster.local"
   POSTGRES_PORT: "5432"

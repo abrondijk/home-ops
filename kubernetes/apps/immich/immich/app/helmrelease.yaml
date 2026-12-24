@@ -51,7 +51,7 @@ spec:
               IMMICH_WORKERS_INCLUDE: 'api'
               REVERSE_GEOCODING_DUMP_DIRECTORY: /geodata-cache
               REDIS_URL: &redis "ioredis://ewogICJzZW50aW5lbHMiOiBbCiAgICB7CiAgICAgICJob3N0IjogInJlZGlzLW5vZGUtMC5yZWRpcy1oZWFkbGVzcy5kYXRhYmFzZS1zeXN0ZW0uc3ZjLmNsdXN0ZXIubG9jYWwiLAogICAgICAicG9ydCI6IDI2Mzc5CiAgICB9LAogICAgewogICAgICAiaG9zdCI6ICJyZWRpcy1ub2RlLTEucmVkaXMtaGVhZGxlc3MuZGF0YWJhc2Utc3lzdGVtLnN2Yy5jbHVzdGVyLmxvY2FsIiwKICAgICAgInBvcnQiOiAyNjM3OQogICAgfSwKICAgIHsKICAgICAgImhvc3QiOiAicmVkaXMtbm9kZS0yLnJlZGlzLWhlYWRsZXNzLmRhdGFiYXNlLXN5c3RlbS5zdmMuY2x1c3Rlci5sb2NhbCIsCiAgICAgICJwb3J0IjogMjYzNzkKICAgIH0KICBdLAogICJuYW1lIjogInJlZGlzLW1hc3RlciIKfQ=="
-              REDIS_DBINDEX: "2"
+              REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
             probes:
               liveness: &server-probes
                 enabled: true
@@ -125,7 +125,7 @@ spec:
               REVERSE_GEOCODING_DUMP_DIRECTORY: /geodata-cache
               IMMICH_WORKERS_EXCLUDE: 'api'
               REDIS_URL: *redis
-              REDIS_DBINDEX: "2"
+              REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -170,7 +170,7 @@ spec:
               MACHINE_LEARNING_PRELOAD__CLIP: "ViT-H-14-378-quickgelu__dfn5b"
               MACHINE_LEARNING_REQUEST_THREADS: "2"
               REDIS_URL: *redis
-              REDIS_DBINDEX: "2"
+              REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
             probes:
               startup:
                 enabled: true
