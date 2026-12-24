@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - blocky-postgres.sops.yaml
   - helmrelease.yaml
+  - grafanaDashboard.yaml
 configMapGenerator:
   - name: blocky-config
     behavior: create
