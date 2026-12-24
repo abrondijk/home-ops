@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: blocky-postgres
+stringData:
+  POSTGRES_PASSWORD: ENC[AES256_GCM,data:od/zYmob2XVwVWMbME5GUPqFMBPReez1mb44Ymwpjss=,iv:J3CHLT9IWtC6pTCfL07QO5iHPJrr5tgCc8B3VYKANq0=,tag:xbb2ySv6OVXaCScECxk9pA==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWZUFvS0JMR0ZZOVhSNWpR
+        ekQ3K0tmQ1BqZDRZdHk4Z3c5Si94UDBsdUNFCjQ4Q0JqMncvcmJFbHF6MEs1YjNt
+        RjBNbVF1MXZKY2orYzlBMzQ3S0ZlUDQKLS0tIHJrck9hOHRFTEdRcjJ5VVFUMmRE
+        NzNJVDUvK1NEU1V3cjQ0V0NDdElnaVkKwqqhH66FAG1koZbkuX0CmfAuEfDQGfY9
+        6brd8juYJ3+c4PF1TkR22tYSvK+vUBe/AHEXv9XD7vRQ/FzDLxtIEA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age18j2m4d43ks065lkuy40ge26xd86sss3289p0ntjklfmdns4pugxslq9jx0
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-24T13:16:19Z"
+  mac: ENC[AES256_GCM,data:BYaeaMrlhvHWSCW7KZJsQWetDiPoO7t78vL3Vpcj1jU8zncK5zcUVHOjceytOyfDq+RWpARsc1hhbmvggM3aUWVqpivjGP87g++7+OV/a7BrCfqI8UpiC/rmSC/OjLM3NkTHd9SVP6FX+MpoZwiPpLGo7THh4Rb3KoEQSa2/3d4=,iv:VK+GRegPFFzYf3rsN5EKMPHg3iVyRaIvEnPILZyFlIM=,tag:cCUa6SVhhJmPhN6S7VkMjQ==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
