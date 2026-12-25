@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: truenas
+spec:
+  scrapeInterval: 1m
+  scrapeTimeout: 30s
+  staticConfigs:
+    - targets: ["${LAN_TRUENAS_IP}:9100"]
+      labels:
+        # Matches the in-cluster job so the built-in node alerts cover the NAS
+        job: node-exporter
+        instance: truenas
+    - targets: ["${LAN_TRUENAS_IP}:9633"]
+      labels:
+        job: smartctl-exporter
+        instance: truenas

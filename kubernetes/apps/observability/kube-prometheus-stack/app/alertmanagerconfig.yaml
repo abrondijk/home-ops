@@ -24,6 +24,15 @@ spec:
           - name: alertname
             value: InfoInhibitor
             matchType: =
+      # Counts the ZFS ARC as used memory, replaced by TrueNASMemoryLow
+      - receiver: "null"
+        matchers:
+          - name: alertname
+            value: NodeMemoryHighUtilization
+            matchType: =
+          - name: instance
+            value: truenas
+            matchType: =
       - receiver: discord
         matchers:
           - name: severity

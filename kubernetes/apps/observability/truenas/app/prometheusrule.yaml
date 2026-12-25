@@ -1,0 +1,217 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: truenas-rules
+spec:
+  groups:
+    - name: truenas.rules
+      rules:
+        - alert: TrueNASDown
+          expr: |-
+            up{instance="truenas"} == 0 or absent(up{instance="truenas"})
+          for: 5m
+          annotations:
+            summary: >-
+              TrueNAS exporter {{ $labels.job }} is unreachable
+          labels:
+            severity: critical
+
+        - alert: ZfsPoolUnhealthy
+          expr: |-
+            node_zfs_zpool_state{instance="truenas",state!="online"} > 0
+          for: 1m
+          annotations:
+            summary: >-
+              ZFS pool {{ $labels.zpool }} is {{ $labels.state }}
+          labels:
+            severity: critical
+
+        # Absolute threshold: a dataset's size excludes its children, so percentages mislead
+        - alert: ZfsPoolLowSpace
+          expr: |-
+            node_filesystem_avail_bytes{instance="truenas",mountpoint=~"/mnt/(main|fast)"} < 500 * 1024^3
+          for: 15m
+          annotations:
+            summary: >-
+              Pool at {{ $labels.mountpoint }} has {{ $value | humanize1024 }}B left
+          labels:
+            severity: critical
+
+        - alert: SmartBadSectors
+          expr: |-
+            smartctl_device_attribute{instance="truenas",attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable",attribute_value_type="raw"} > 0
+          for: 5m
+          annotations:
+            summary: >-
+              Disk {{ $labels.device }} reports {{ $labels.attribute_name }} = {{ $value }}
+          labels:
+            severity: critical
+
+        # A pool that is exported or fails to import has no state metric at all
+        - alert: ZfsPoolMissing
+          expr: |-
+            (
+              absent(node_zfs_zpool_state{instance="truenas",zpool="main"})
+              or absent(node_zfs_zpool_state{instance="truenas",zpool="fast"})
+              or absent(node_zfs_zpool_state{instance="truenas",zpool="boot-pool"})
+            )
+            and on() up{instance="truenas",job="node-exporter"} == 1
+          for: 5m
+          annotations:
+            summary: >-
+              ZFS pool {{ $labels.zpool }} is not imported
+          labels:
+            severity: critical
+
+        # Matches on serial number because device names can change after a reboot
+        - alert: DiskDisappeared
+          expr: |-
+            last_over_time(smartctl_device{instance="truenas"}[1d])
+            unless on(serial_number) smartctl_device{instance="truenas"}
+            and on() up{instance="truenas",job="smartctl-exporter"} == 1
+          for: 15m
+          annotations:
+            summary: >-
+              Disk {{ $labels.device }} ({{ $labels.model_name }}) no longer reports SMART data
+          labels:
+            severity: critical
+
+        # Limits come from the drives. Hard disks only expose theirs through hwmon, which has no
+        # device name, so the lowest maximum of all hard disks applies to each of them.
+        - alert: HddHighTemperature
+          expr: |-
+            (
+              smartctl_device_temperature{instance="truenas",temperature_type="current"}
+              and on(instance, device) smartctl_device_rotation_rate > 0
+            )
+            > on(instance) group_left() min by (instance) (
+              node_hwmon_temp_max_celsius{instance="truenas"}
+              and on(instance, chip) node_hwmon_chip_names{chip_name="drivetemp"}
+            ) - 10
+          for: 15m
+          annotations:
+            summary: >-
+              Hard disk {{ $labels.device }} is {{ $value }}°C, within 10°C of its rated maximum
+          labels:
+            severity: warning
+
+        - alert: HddHighTemperature
+          expr: |-
+            (
+              smartctl_device_temperature{instance="truenas",temperature_type="current"}
+              and on(instance, device) smartctl_device_rotation_rate > 0
+            )
+            >= on(instance) group_left() min by (instance) (
+              node_hwmon_temp_max_celsius{instance="truenas"}
+              and on(instance, chip) node_hwmon_chip_names{chip_name="drivetemp"}
+            )
+          for: 5m
+          annotations:
+            summary: >-
+              Hard disk {{ $labels.device }} is {{ $value }}°C, at or above its rated maximum
+          labels:
+            severity: critical
+
+        - alert: HddLowTemperature
+          expr: |-
+            (
+              smartctl_device_temperature{instance="truenas",temperature_type="current"}
+              and on(instance, device) smartctl_device_rotation_rate > 0
+            )
+            <= on(instance) group_left() max by (instance) (
+              node_hwmon_temp_min_celsius{instance="truenas"}
+              and on(instance, chip) node_hwmon_chip_names{chip_name="drivetemp"}
+            )
+          for: 15m
+          annotations:
+            summary: >-
+              Hard disk {{ $labels.device }} is {{ $value }}°C, at or below its rated minimum
+          labels:
+            severity: warning
+
+        # No minimum for NVMe, these drives report -273°C as a placeholder
+        - alert: NvmeHighTemperature
+          expr: |-
+            smartctl_device_temperature{instance="truenas",temperature_type="current"}
+            > on(instance, device) smartctl_device_temperature{temperature_type="op_limit_max"} - 10
+          for: 15m
+          annotations:
+            summary: >-
+              NVMe drive {{ $labels.device }} is {{ $value }}°C, within 10°C of its rated maximum
+          labels:
+            severity: warning
+
+        - alert: NvmeHighTemperature
+          expr: |-
+            smartctl_device_temperature{instance="truenas",temperature_type="current"}
+            >= on(instance, device) smartctl_device_temperature{temperature_type="op_limit_max"}
+          for: 5m
+          annotations:
+            summary: >-
+              NVMe drive {{ $labels.device }} is {{ $value }}°C, at or above its rated maximum
+          labels:
+            severity: critical
+
+        - alert: CpuHighTemperature
+          expr: |-
+            node_hwmon_temp_celsius{instance="truenas"} > 90
+            and on(instance, chip) node_hwmon_chip_names{chip_name="k10temp"}
+          for: 10m
+          annotations:
+            summary: >-
+              TrueNAS CPU is {{ $value }}°C
+          labels:
+            severity: critical
+
+        - alert: SmartErrorsIncreasing
+          expr: |-
+            delta(smartctl_device_error_log_count{instance="truenas"}[1d]) > 0
+          annotations:
+            summary: >-
+              Disk {{ $labels.device }} logged new ATA errors in the last day
+          labels:
+            severity: warning
+
+        # Usually a bad SATA cable or connector rather than the disk
+        - alert: SmartCrcErrorsIncreasing
+          expr: |-
+            delta(smartctl_device_attribute{instance="truenas",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="raw"}[1d]) > 0
+          annotations:
+            summary: >-
+              Disk {{ $labels.device }} has new CRC errors, check its cable
+          labels:
+            severity: warning
+
+        - alert: HddHeliumLow
+          expr: |-
+            smartctl_device_attribute{instance="truenas",attribute_name="Helium_Level",attribute_value_type="value"} < 100
+          for: 1h
+          annotations:
+            summary: >-
+              Hard disk {{ $labels.device }} is leaking helium, level {{ $value }}
+          labels:
+            severity: warning
+
+        - alert: NvmeWearHigh
+          expr: |-
+            smartctl_device_percentage_used{instance="truenas"} > 80
+          for: 1h
+          annotations:
+            summary: >-
+              NVMe drive {{ $labels.device }} has used {{ $value }}% of its rated endurance
+          labels:
+            severity: warning
+
+        # Replaces NodeMemoryHighUtilization, which counts the reclaimable ZFS ARC as used
+        - alert: TrueNASMemoryLow
+          expr: |-
+            (node_memory_MemAvailable_bytes{instance="truenas"} + node_zfs_arc_size{instance="truenas"})
+            / node_memory_MemTotal_bytes{instance="truenas"} < 0.1
+          for: 15m
+          annotations:
+            summary: >-
+              TrueNAS has {{ $value | humanizePercentage }} memory left, including ZFS ARC
+          labels:
+            severity: warning

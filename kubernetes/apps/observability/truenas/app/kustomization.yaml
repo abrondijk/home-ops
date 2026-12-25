@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - scrapeconfig.yaml
+  - prometheusrule.yaml
+  - grafanaDashboard.yaml
+configMapGenerator:
+  - name: truenas-dashboard
+    files:
+      - truenas.json=./resources/truenas.json
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+generatorOptions:
+  disableNameSuffixHash: true
