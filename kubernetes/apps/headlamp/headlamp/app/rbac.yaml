@@ -1,0 +1,22 @@
+---
+# Login identity for the UI. Create a token with:
+#   kubectl -n headlamp create token headlamp-admin --duration=8760h
+# Deleting this ServiceAccount revokes all of its tokens.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: headlamp-admin
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: headlamp-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: headlamp-admin
+    namespace: headlamp

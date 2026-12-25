@@ -1,0 +1,66 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: headlamp
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: headlamp
+      version: 0.47.0
+      sourceRef:
+        kind: HelmRepository
+        name: headlamp
+        namespace: flux-system
+  values:
+    # Users log in with their own token, so the pod itself needs no cluster access
+    clusterRoleBinding:
+      create: false
+    replicaCount: 2
+    config:
+      pluginsDir: /build/plugins
+    httpRoute:
+      enabled: true
+      annotations:
+        gatus.home-operations.com/endpoint: |-
+          name: "Headlamp"
+          group: Internal
+          ui:
+            hide-url: true
+            hide-hostname: true
+      hostnames:
+        - "headlamp.${PRIMARY_SECRET_DOMAIN}"
+      parentRefs:
+        - name: internal-gateway
+          namespace: network
+          sectionName: https
+    initContainers:
+      - name: flux-plugin
+        image: ghcr.io/headlamp-k8s/headlamp-plugin-flux:v0.7.0
+        command: ["sh", "-c", "cp -r /plugins/* /build/plugins/"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 100
+          runAsGroup: 101
+          capabilities: { drop: ["ALL"] }
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+          - name: plugins
+            mountPath: /build/plugins
+    volumeMounts:
+      - name: plugins
+        mountPath: /build/plugins
+    volumes:
+      - name: plugins
+        emptyDir: {}
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
