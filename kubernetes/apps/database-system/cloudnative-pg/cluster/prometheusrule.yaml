@@ -75,3 +75,21 @@ spec:
               Replica {{ $labels.pod }} is failing to replicate
           labels:
             severity: critical
+        - alert: LastBackupTooOld
+          annotations:
+            description: The PostgreSQL cluster in {{ $labels.namespace }} has no successful base backup from the last 36 hours
+            summary: The last successful PostgreSQL backup is too old or missing
+          expr: |-
+            time() - max by (namespace) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 129600
+          for: 1h
+          labels:
+            severity: critical
+        - alert: WALArchivingStalled
+          annotations:
+            description: Pod {{ $labels.pod }} has not archived WAL for {{ $value | humanizeDuration }}
+            summary: WAL archiving has stalled, point-in-time recovery is falling behind
+          expr: |-
+            cnpg_pg_stat_archiver_seconds_since_last_archival > 900
+          for: 5m
+          labels:
+            severity: critical

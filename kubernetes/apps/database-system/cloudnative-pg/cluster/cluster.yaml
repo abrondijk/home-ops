@@ -15,12 +15,31 @@ spec:
   storage:
     size: 20Gi
     storageClass: local-hostpath
+  # Physical replication expects the same CPU architecture on all instances
+  affinity:
+    nodeSelector:
+      kubernetes.io/arch: amd64
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
   superuserSecret:
     name: cnpg-superuser
   postgresql:
+    # Commits wait for one replica. Writes only pause when both replicas are down
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: required
+      failoverQuorum: true
     parameters:
-      max_connections: "600"
+      max_connections: "200"
       shared_buffers: 512MB
+      random_page_cost: "1.1"
+      # Stops an offline replica from filling the disk of the primary
+      max_slot_wal_keep_size: 10GB
     shared_preload_libraries:
       - vchord
     extensions:
@@ -35,7 +54,10 @@ spec:
       enabled: true
       parameters:
         barmanObjectName: production
-        serverName: &currentCluster production-v1
+        # Use a new serverName after every major upgrade or restore, then take a backup
+        serverName: &currentCluster production-v2
+  # Only used when the cluster is created. When rebuilding, restore from the last
+  # serverName and bump the serverName of the plugin above (e.g. to production-v3)
   bootstrap:
     recovery:
       source: productionBackup
@@ -45,4 +67,4 @@ spec:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: production
-          serverName: production-v0
+          serverName: production-v2

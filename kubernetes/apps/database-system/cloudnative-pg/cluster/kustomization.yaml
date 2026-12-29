@@ -9,5 +9,5 @@ resources:
   - objectstore.yaml
   - cluster.yaml
   - scheduledbackup.yaml
-#  - prometheusrule.yaml
-#  - grafanaDashboard.yaml
+  - prometheusrule.yaml
+  - grafanaDashboard.yaml
