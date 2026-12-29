@@ -52,6 +52,10 @@ spec:
     customRules:
       KubeClientCertificateExpiration:
         for: 4h
+    defaultRules:
+      disabled:
+        # Redefined in additionalPrometheusRulesMap to exclude TrueNAS
+        NodeMemoryHighUtilization: true
     prometheus:
       route:
         main:
@@ -118,6 +122,20 @@ spec:
                 expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
                 labels:
                   severity: critical
+      node-memory-rules:
+        groups:
+          - name: node-memory
+            rules:
+              # Chart default, minus TrueNAS: it counts the ZFS ARC as used memory, TrueNASMemoryLow covers it instead
+              - alert: NodeMemoryHighUtilization
+                annotations:
+                  description: Memory is filling up at {{ $labels.instance }}, has been above 90% for the last 15 minutes, is currently at {{ printf "%.2f" $value }}%.
+                  runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodememoryhighutilization
+                  summary: Host is running out of memory.
+                expr: 100 - (node_memory_MemAvailable_bytes{job="node-exporter",instance!="truenas"} / node_memory_MemTotal_bytes{job="node-exporter",instance!="truenas"} * 100) > 90
+                for: 15m
+                labels:
+                  severity: warning
       oom-rules:
         groups:
           - name: oom
