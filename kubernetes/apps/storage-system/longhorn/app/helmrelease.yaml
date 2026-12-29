@@ -37,7 +37,7 @@ spec:
       dataEngineCPUIsolationEnabled: true
       rwxVolumeFastFailover: true
       snapshotDataIntegrity: "enabled"
-      restoreVolumeRecurringJobs: true
+      restoreVolumeRecurringJobs: false
       nodeDownPodDeletionPolicy: "delete-both-statefulset-and-deployment-pod"
       nodeDrainPolicy: "block-for-eviction-if-contains-last-replica"
       createDefaultDiskLabeledNodes: true
