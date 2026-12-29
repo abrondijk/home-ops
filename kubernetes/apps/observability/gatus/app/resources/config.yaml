@@ -1,6 +1,6 @@
 ---
 web:
-  port: ${GATUS_WEB_PORT}
+  port: $${GATUS_WEB_PORT}
 
 metrics: true
 
