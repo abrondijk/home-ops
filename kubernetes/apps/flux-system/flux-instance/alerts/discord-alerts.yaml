@@ -1,0 +1,352 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/alert-notification-v1beta3.json
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: discord-alerts
+spec:
+  providerRef:
+    name: discord
+  eventSeverity: error
+  eventSources:
+    - kind: Kustomization
+      name: '*'
+      namespace: flux-system
+    - kind: GitRepository
+      name: '*'
+      namespace: flux-system
+    - kind: HelmChart
+      name: '*'
+      namespace: flux-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: flux-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: flux-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: flux-system
+
+    - kind: Kustomization
+      name: '*'
+      namespace: cattle-system
+    - kind: GitRepository
+      name: '*'
+      namespace: cattle-system
+    - kind: HelmChart
+      name: '*'
+      namespace: cattle-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: cattle-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: cattle-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: cattle-system
+
+    - kind: Kustomization
+      name: '*'
+      namespace: cert-manager
+    - kind: GitRepository
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmChart
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmRelease
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmRepository
+      name: '*'
+      namespace: cert-manager
+    - kind: OCIRepository
+      name: '*'
+      namespace: cert-manager
+
+    - kind: Kustomization
+      name: '*'
+      namespace: database-system
+    - kind: GitRepository
+      name: '*'
+      namespace: database-system
+    - kind: HelmChart
+      name: '*'
+      namespace: database-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: database-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: database-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: database-system
+
+    - kind: Kustomization
+      name: '*'
+      namespace: default
+    - kind: GitRepository
+      name: '*'
+      namespace: default
+    - kind: HelmChart
+      name: '*'
+      namespace: default
+    - kind: HelmRelease
+      name: '*'
+      namespace: default
+    - kind: HelmRepository
+      name: '*'
+      namespace: default
+    - kind: OCIRepository
+      name: '*'
+      namespace: default
+
+    - kind: Kustomization
+      name: '*'
+      namespace: games
+    - kind: GitRepository
+      name: '*'
+      namespace: games
+    - kind: HelmChart
+      name: '*'
+      namespace: games
+    - kind: HelmRelease
+      name: '*'
+      namespace: games
+    - kind: HelmRepository
+      name: '*'
+      namespace: games
+    - kind: OCIRepository
+      name: '*'
+      namespace: games
+
+    - kind: Kustomization
+      name: '*'
+      namespace: headlamp
+    - kind: GitRepository
+      name: '*'
+      namespace: headlamp
+    - kind: HelmChart
+      name: '*'
+      namespace: headlamp
+    - kind: HelmRelease
+      name: '*'
+      namespace: headlamp
+    - kind: HelmRepository
+      name: '*'
+      namespace: headlamp
+    - kind: OCIRepository
+      name: '*'
+      namespace: headlamp
+
+    - kind: Kustomization
+      name: '*'
+      namespace: home-assistant
+    - kind: GitRepository
+      name: '*'
+      namespace: home-assistant
+    - kind: HelmChart
+      name: '*'
+      namespace: home-assistant
+    - kind: HelmRelease
+      name: '*'
+      namespace: home-assistant
+    - kind: HelmRepository
+      name: '*'
+      namespace: home-assistant
+    - kind: OCIRepository
+      name: '*'
+      namespace: home-assistant
+
+    - kind: Kustomization
+      name: '*'
+      namespace: immich
+    - kind: GitRepository
+      name: '*'
+      namespace: immich
+    - kind: HelmChart
+      name: '*'
+      namespace: immich
+    - kind: HelmRelease
+      name: '*'
+      namespace: immich
+    - kind: HelmRepository
+      name: '*'
+      namespace: immich
+    - kind: OCIRepository
+      name: '*'
+      namespace: immich
+
+    - kind: Kustomization
+      name: '*'
+      namespace: infinigon
+    - kind: GitRepository
+      name: '*'
+      namespace: infinigon
+    - kind: HelmChart
+      name: '*'
+      namespace: infinigon
+    - kind: HelmRelease
+      name: '*'
+      namespace: infinigon
+    - kind: HelmRepository
+      name: '*'
+      namespace: infinigon
+    - kind: OCIRepository
+      name: '*'
+      namespace: infinigon
+
+    - kind: Kustomization
+      name: '*'
+      namespace: kube-system
+    - kind: GitRepository
+      name: '*'
+      namespace: kube-system
+    - kind: HelmChart
+      name: '*'
+      namespace: kube-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: kube-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: kube-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: kube-system
+
+    - kind: Kustomization
+      name: '*'
+      namespace: media
+    - kind: GitRepository
+      name: '*'
+      namespace: media
+    - kind: HelmChart
+      name: '*'
+      namespace: media
+    - kind: HelmRelease
+      name: '*'
+      namespace: media
+    - kind: HelmRepository
+      name: '*'
+      namespace: media
+    - kind: OCIRepository
+      name: '*'
+      namespace: media
+
+    - kind: Kustomization
+      name: '*'
+      namespace: network
+    - kind: GitRepository
+      name: '*'
+      namespace: network
+    - kind: HelmChart
+      name: '*'
+      namespace: network
+    - kind: HelmRelease
+      name: '*'
+      namespace: network
+    - kind: HelmRepository
+      name: '*'
+      namespace: network
+    - kind: OCIRepository
+      name: '*'
+      namespace: network
+
+    - kind: Kustomization
+      name: '*'
+      namespace: observability
+    - kind: GitRepository
+      name: '*'
+      namespace: observability
+    - kind: HelmChart
+      name: '*'
+      namespace: observability
+    - kind: HelmRelease
+      name: '*'
+      namespace: observability
+    - kind: HelmRepository
+      name: '*'
+      namespace: observability
+    - kind: OCIRepository
+      name: '*'
+      namespace: observability
+
+    - kind: Kustomization
+      name: '*'
+      namespace: security
+    - kind: GitRepository
+      name: '*'
+      namespace: security
+    - kind: HelmChart
+      name: '*'
+      namespace: security
+    - kind: HelmRelease
+      name: '*'
+      namespace: security
+    - kind: HelmRepository
+      name: '*'
+      namespace: security
+    - kind: OCIRepository
+      name: '*'
+      namespace: security
+
+    - kind: Kustomization
+      name: '*'
+      namespace: storage-system
+    - kind: GitRepository
+      name: '*'
+      namespace: storage-system
+    - kind: HelmChart
+      name: '*'
+      namespace: storage-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: storage-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: storage-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: storage-system
+
+    - kind: Kustomization
+      name: '*'
+      namespace: vpn-gateway
+    - kind: GitRepository
+      name: '*'
+      namespace: vpn-gateway
+    - kind: HelmChart
+      name: '*'
+      namespace: vpn-gateway
+    - kind: HelmRelease
+      name: '*'
+      namespace: vpn-gateway
+    - kind: HelmRepository
+      name: '*'
+      namespace: vpn-gateway
+    - kind: OCIRepository
+      name: '*'
+      namespace: vpn-gateway
+
+    - kind: Kustomization
+      name: '*'
+      namespace: vpn-routed
+    - kind: GitRepository
+      name: '*'
+      namespace: vpn-routed
+    - kind: HelmChart
+      name: '*'
+      namespace: vpn-routed
+    - kind: HelmRelease
+      name: '*'
+      namespace: vpn-routed
+    - kind: HelmRepository
+      name: '*'
+      namespace: vpn-routed
+    - kind: OCIRepository
+      name: '*'
+      namespace: vpn-routed
