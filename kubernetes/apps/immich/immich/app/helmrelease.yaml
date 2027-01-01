@@ -97,9 +97,19 @@ spec:
                 memory: 1Gi
 
       microservices:
-        replicas: 1
+        replicas: 3
         strategy: RollingUpdate
         pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: *app
+                  app.kubernetes.io/controller: microservices
+              matchLabelKeys:
+                - pod-template-hash
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
@@ -127,6 +137,7 @@ spec:
               IMMICH_WORKERS_EXCLUDE: 'api'
               REDIS_URL: *redis
               REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
+              CPU_CORES: "2"
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -137,9 +148,9 @@ spec:
                 cpu: 100m
                 memory: 1Gi
               limits:
-                cpu: 2000m
+                cpu: 2200m
                 gpu.intel.com/i915: 1
-                memory: 10Gi
+                memory: 6Gi
 
       machine-learning:
         replicas: 1
@@ -165,6 +176,7 @@ spec:
               TRANSFORMERS_CACHE: /cache
               IMMICH_PORT: &maching-learning-port 3003
               MACHINE_LEARNING_REQUEST_THREADS: "2"
+              MACHINE_LEARNING_MODEL_REVISION: "v2"
               REDIS_URL: *redis
               REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
             probes:
