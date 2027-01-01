@@ -189,7 +189,7 @@ spec:
                 gpu.intel.com/i915: 1
               limits:
                 cpu: 2000m
-                memory: 4Gi
+                memory: 6Gi
                 gpu.intel.com/i915: 1
 
     service:
@@ -289,8 +289,13 @@ spec:
           microservices:
             app:
               - path: /geodata-cache
-      machine-learning:
-        existingClaim: immich-machine-learning
+      # Model cache on the GPU node's local disk; models are re-downloaded if lost
+      ml-cache:
+        forceRename: immich-ml-cache
+        type: persistentVolumeClaim
+        storageClass: local-hostpath
+        accessMode: ReadWriteOnce
+        size: 20Gi
         advancedMounts:
           machine-learning:
             app:
