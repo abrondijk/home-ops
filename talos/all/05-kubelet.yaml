@@ -2,7 +2,7 @@
 apiVersion: v1alpha1
 kind: KubeletConfig
 config:
-  serverTLSBootstrap: true
+  serverTLSBootstrap: false # Self-signed kubelet certs; no CSR approval needed
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
   imageMaximumGCAge: 168h
