@@ -321,7 +321,3 @@ spec:
 #              - path: /dev/bus/usb
       tmp:
         type: emptyDir
-        advancedMounts:
-          machine-learning:
-            app:
-              - path: /tmp
