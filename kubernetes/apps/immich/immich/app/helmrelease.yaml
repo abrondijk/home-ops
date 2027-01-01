@@ -29,8 +29,19 @@ spec:
         seccompProfile: { type: RuntimeDefault }
     controllers:
       server:
-        replicas: 1
+        replicas: 2
         strategy: RollingUpdate
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: *app
+                  app.kubernetes.io/controller: server
+              matchLabelKeys:
+                - pod-template-hash
         containers:
           app:
             image:
@@ -45,8 +56,8 @@ spec:
               DB_DATABASE_NAME: immich
               DB_USERNAME: immich
               IMMICH_SERVER_URL: http://immich-server:2283
-              IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
-              IMMICH_WEB_URL: http://immich-server:2283
+              IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning:3003
+              MACHINE_LEARNING_MODEL_REVISION: 'v2'
               IMMICH_PORT: &server-port 2283
               IMMICH_WORKERS_INCLUDE: 'api'
               REVERSE_GEOCODING_DUMP_DIRECTORY: /geodata-cache
@@ -89,16 +100,6 @@ spec:
         replicas: 1
         strategy: RollingUpdate
         pod:
-          affinity:
-            nodeAffinity:
-              preferredDuringSchedulingIgnoredDuringExecution:
-                - weight: 10
-                  preference:
-                    matchExpressions: &dedicated-gpu-affinity
-                      - key: gpu.intel.com/family
-                        operator: In
-                        values:
-                          - A_Series
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
@@ -119,8 +120,8 @@ spec:
               DB_DATABASE_NAME: immich
               DB_USERNAME: immich
               IMMICH_SERVER_URL: http://immich-server:2283
-              IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
-              IMMICH_WEB_URL: http://immich-server:2283
+              IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning:3003
+              MACHINE_LEARNING_MODEL_REVISION: 'v2'
               IMMICH_PORT: *server-port
               REVERSE_GEOCODING_DUMP_DIRECTORY: /geodata-cache
               IMMICH_WORKERS_EXCLUDE: 'api'
@@ -141,15 +142,11 @@ spec:
                 memory: 10Gi
 
       machine-learning:
-        enabled: false
         replicas: 1
         strategy: RollingUpdate
         pod:
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                  - matchExpressions: *dedicated-gpu-affinity
+          nodeSelector:
+            dedication: gpu
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
@@ -167,7 +164,6 @@ spec:
             env:
               TRANSFORMERS_CACHE: /cache
               IMMICH_PORT: &maching-learning-port 3003
-              MACHINE_LEARNING_PRELOAD__CLIP: "ViT-H-14-378-quickgelu__dfn5b"
               MACHINE_LEARNING_REQUEST_THREADS: "2"
               REDIS_URL: *redis
               REDIS_DBINDEX: "${REDIS_IMMICH_DB}"
@@ -175,7 +171,8 @@ spec:
               startup:
                 enabled: true
                 spec:
-                  failureThreshold: 30
+                  # The CLIP model is preloaded (and downloaded on first start)
+                  failureThreshold: 120
                   periodSeconds: 5
               liveness:
                 enabled: true
@@ -188,11 +185,11 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 6Gi
+                memory: 2Gi
                 gpu.intel.com/i915: 1
               limits:
                 cpu: 2000m
-                memory: 10Gi
+                memory: 4Gi
                 gpu.intel.com/i915: 1
 
     service:
@@ -201,11 +198,11 @@ spec:
         ports:
           http:
             port: *server-port
-#      machine-learning:
-#        controller: machine-learning
-#        ports:
-#          http:
-#            port: *maching-learning-port
+      machine-learning:
+        controller: machine-learning
+        ports:
+          http:
+            port: *maching-learning-port
     route:
       app:
         annotations:
@@ -292,12 +289,12 @@ spec:
           microservices:
             app:
               - path: /geodata-cache
-#      machine-learning:
-#        existingClaim: immich-machine-learning
-#        advancedMounts:
-#          machine-learning:
-#            app:
-#              - path: /cache
+      machine-learning:
+        existingClaim: immich-machine-learning
+        advancedMounts:
+          machine-learning:
+            app:
+              - path: /cache
 #      machine-learning-usb:
 #        type: hostPath
 #        hostPath: /dev/bus/usb
@@ -305,9 +302,9 @@ spec:
 #          machine-learning:
 #            app:
 #              - path: /dev/bus/usb
-#      tmp:
-#        type: emptyDir
-#        advancedMounts:
-#          machine-learning:
-#            app:
-#              - path: /tmp
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          machine-learning:
+            app:
+              - path: /tmp
