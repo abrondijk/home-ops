@@ -1,3 +1,4 @@
+{{ if ne .Node.Host "55-sedna" }}
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
@@ -17,3 +18,5 @@ annotations:
         ]
       }
     ]
+
+{{ end }}

@@ -51,6 +51,18 @@ nodes:
       vlanIP: "10.20.50.54"
       installDiskSelector: 'disk.wwid == "naa.5002538d40a9267f"'
       macAddr: "00:e0:4c:68:14:1f"
+  # VM on the NAS, with Arc A380 and a dedicated NVMe drive passed through
+  - <<: *intelNode
+    host: "55-sedna"
+    ip: "10.20.20.55"
+    role: worker
+    data:
+      <<: *intelNodeData
+      type: amd
+      vlanIP: "10.20.50.55"
+      # The passed-through drive is the only NVMe disk in the VM
+      installDiskSelector: 'disk.transport == "nvme"'
+      macAddr: "00:a0:98:1d:f2:69"
   - &rockNode
     host: "61-haumea"
     ip: "10.20.20.61"

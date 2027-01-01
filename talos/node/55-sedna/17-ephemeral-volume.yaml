@@ -1,0 +1,8 @@
+# Talos shares this node's only NVMe drive with OpenEBS. Without a limit,
+#  EPHEMERAL takes all remaining space before the OpenEBS volume is created.
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 100GiB

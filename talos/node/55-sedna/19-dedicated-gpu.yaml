@@ -1,0 +1,9 @@
+# Keeps general workloads off this node where possible. PreferNoSchedule still
+#  lets DaemonSets run here; GPU workloads select the node by its label.
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  dedication: gpu
+taints:
+  dedication: gpu:PreferNoSchedule

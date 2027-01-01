@@ -31,7 +31,11 @@ customization:
   systemExtensions:
     officialExtensions:
       - siderolabs/i915
+      {{ if eq .Node.Data.type "amd" }}
+      - siderolabs/amd-ucode
+      {{ else }}
       - siderolabs/intel-ucode
+      {{ end }}
       - siderolabs/nfsd
       - siderolabs/nfsrahead
       - siderolabs/util-linux-tools

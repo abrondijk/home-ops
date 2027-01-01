@@ -1,3 +1,4 @@
+{{ if ne .Node.Host "55-sedna" }}
 ---
 apiVersion: v1alpha1
 kind: RawVolumeConfig
@@ -7,3 +8,5 @@ provisioning:
     match: disk.transport == 'nvme'
   minSize: 300GiB
   maxSize: 600GiB
+
+{{ end }}
